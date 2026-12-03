@@ -1,27 +1,4 @@
-/* Angela — page 10 of the Shaheer gift book (lazy-loaded with angela.css).
-   Full-screen: the video IS the page, edge-to-edge, no box. The sitting
-   picture is background-removed (angela-pic-sitting-cut-slim.png) so she
-   blends into the pink page instead of looking pasted.
-   - AI: Vercel serverless function (PRIMARY) + Cloudflare Worker (BACKUP).
-     The Gemini API key is NEVER in this file. Vercel: api/chat.js reads it
-     from process.env.GEMINI_API_KEY (Rio pastes it in Vercel Settings ->
-     Environment Variables, then redeploys). Cloudflare: the key lives as a
-     secret called GEMINI_API_KEY in the Worker dashboard.
-     POST {message, history:[{role,text}]} -> {reply}
-   - VERCEL URL IS UNCONFIRMED: the deployment at
-     something-for-you.vercel.app currently serves a different page (a flower
-     page, not the book), so the Vercel project may not be linked to
-     Rio90909/something-for-you. Confirm the real function URL with Rio
-     before trusting live chat; until then the page falls back to the
-     Cloudflare Worker, and if both fail it shows its gentle fallback line.
-   - Memory: localStorage key angela_chat_history (last 40 kept, last 20 sent).
-   - Voice: phone speech, Sweet settings pitch 1.62 / rate 0.95 (same as Mimi;
-     Angela's own voice was never separately decided).
-   - NOTE: if the Worker still returns the retired-model 404, the page shows
-     its gentle fallback line — fix = re-paste angela-worker.js in the
-     Cloudflare dashboard and redeploy (Rio's job, on his phone).
-   Exposes window.__angela = { enter, exit, setMuted }.
-*/
+/* Template design only. */
 (function(){
 "use strict";
 /* Vercel function URL — UNCONFIRMED placeholder (see header). The deployment
@@ -29,9 +6,9 @@
    page, not the book), so the Vercel project may not be linked to
    Rio90909/something-for-you. Set this to the real function URL once Rio
    confirms it, e.g. https://<his-vercel-domain>/api/chat. */
-var VERCEL_URL="https://something-for-you-theta.vercel.app/api/chat";
-/* Gemini voice endpoint — same Vercel project, /api/tts (see api/tts.js). */
-var TTS_URL="https://something-for-you-theta.vercel.app/api/tts";
+var VERCEL_URL="";
+/* Template design only. */
+var TTS_URL="";
 /* Cloudflare Worker — BACKUP. Do not delete it or its secret. */
 var WORKER_URL="https://angela-sea-a8af.rio12345647.workers.dev";
 var LS_KEY="angela_chat_history";
@@ -129,64 +106,13 @@ function saveHistory(){
   try{ localStorage.setItem(LS_KEY,JSON.stringify(history.slice(-40))); }catch(e){}
   guestSave();
 }
-/* Guest login: automatic anonymous Firebase identity, remembered on phone.
-   Angela memory syncs to guests/{uid} so she remembers her always. */
-var guestUid="", guestToken="";
-function guestSave(){
-  if(!guestUid || !guestToken || !window.FIREBASE_CONFIG) return;
-  var cfg=window.FIREBASE_CONFIG;
-  fetch("https://firestore.googleapis.com/v1/projects/"+cfg.projectId+"/databases/(default)/documents/guests/"+guestUid+"?key="+cfg.apiKey,{
-    method:"PATCH",headers:{"Content-Type":"application/json","Authorization":"Bearer "+guestToken},
-    body:JSON.stringify({fields:{history:{stringValue:JSON.stringify(history.slice(-40))},updatedAt:{timestampValue:new Date().toISOString()}}})
-  }).catch(function(){});
-}
-function guestLoad(){
-  if(!guestUid || !guestToken || !window.FIREBASE_CONFIG) return;
-  var cfg=window.FIREBASE_CONFIG;
-  fetch("https://firestore.googleapis.com/v1/projects/"+cfg.projectId+"/databases/(default)/documents/guests/"+guestUid+"?key="+cfg.apiKey,{
-    headers:{"Authorization":"Bearer "+guestToken}
-  }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
-    var hv=d && d.fields && d.fields.history && d.fields.history.stringValue;
-    if(hv){ var remote=JSON.parse(hv); if(Array.isArray(remote) && remote.length>history.length){ history=remote; try{ localStorage.setItem(LS_KEY,JSON.stringify(history.slice(-40))); }catch(e){} } }
-  }).catch(function(){});
-}
-function guestLogin(){
-  if(!window.FIREBASE_CONFIG) return;
-  var cfg=window.FIREBASE_CONFIG;
-  try{
-    var saved=JSON.parse(localStorage.getItem("bookGuest")||"null");
-    if(saved && saved.uid && saved.refreshToken){
-      fetch("https://securetoken.googleapis.com/v1/token?key="+cfg.apiKey,{
-        method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
-        body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(saved.refreshToken)
-      }).then(function(r){ return r.ok ? r.json() : Promise.reject(); }).then(function(d){
-        guestUid=d.user_id; guestToken=d.access_token; guestLoad();
-      }).catch(function(){ localStorage.removeItem("bookGuest"); guestLogin(); });
-      return;
-    }
-  }catch(e){}
-  fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+cfg.apiKey,{
-    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({returnSecureToken:true})
-  }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
-    if(!d) return;
-    guestUid=d.localId; guestToken=d.idToken;
-    try{ localStorage.setItem("bookGuest",JSON.stringify({uid:guestUid,refreshToken:d.refreshToken})); }catch(e){}
-    guestLoad(); guestSave();
-  }).catch(function(){});
-}
-guestLogin();
-
+function guestSave(){}
 
 /* ---------- voice: phone speech, Sweet settings (same as Mimi) ---------- */
 var soundOn=true;
-/* Gemini voice (Rio's pick 2026-11-29): Angela speaks with Gemini
-   text-to-speech through the Vercel middleman (/api/tts, voice "Kore" —
-   a warm girl-cat voice). Free tier is about 10 spoken replies a day;
-   when the quota is out (or anything fails) she just shows her words
-   as text — no crash, no weird phone voice. The phone's built-in
-   speech is gone completely. */
-var gemAudio=null;
-function stopGeminiVoice(){ if(gemAudio){ try{ gemAudio.pause(); }catch(e){} gemAudio=null; } }
+/* Template design only. */
+var apiAudio=null;
+function stopApiVoice(){ if(apiAudio){ try{ apiAudio.pause(); }catch(e){} apiAudio=null; } }
 
 function pcmToWavUri(b64, mime){
   var rate=24000; var m=/rate=(\d+)/.exec(mime||""); if(m) rate=parseInt(m[1],10);
@@ -201,19 +127,19 @@ function pcmToWavUri(b64, mime){
   for(var j=0;j<bytes.length;j+=8192) out+=String.fromCharCode.apply(null,bytes.subarray(j,j+8192));
   return "data:audio/wav;base64,"+btoa(out);
 }
-function playGeminiVoice(text, seq){
+function playApiVoice(text, seq){
   if(!soundOn) return;
-  stopGeminiVoice();
+  stopApiVoice();
   fetch(TTS_URL,{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({text:text})})
   .then(function(r){ if(!r.ok) throw new Error("tts "+r.status); return r.json(); })
   .then(function(d){
     if(!d || !d.audio || seq!==speakSeq) return;
     var a=new Audio(/pcm|L16/i.test(d.mime||"") ? pcmToWavUri(d.audio,d.mime) : "data:"+(d.mime||"audio/wav")+";base64,"+d.audio);
-    gemAudio=a;
-    a.onended=function(){ gemAudio=null; endSpeak(seq); };
-    a.onerror=function(){ gemAudio=null; playPhoneVoice(text, seq); };
-    var p=a.play(); if(p && p.catch) p.catch(function(){ gemAudio=null; });
+    apiAudio=a;
+    a.onended=function(){ apiAudio=null; endSpeak(seq); };
+    a.onerror=function(){ apiAudio=null; playPhoneVoice(text, seq); };
+    var p=a.play(); if(p && p.catch) p.catch(function(){ apiAudio=null; });
   })
   .catch(function(){ if(seq===speakSeq) playPhoneVoice(text, seq); });
 }
@@ -246,9 +172,9 @@ function speak(text){
   clearTimeout(talkTimer);
   var dur=Math.min(9500,Math.max(1700,text.length*80));
   talkTimer=setTimeout(function(){ endSpeak(seq); },dur);
-  playGeminiVoice(text, seq);
+  playApiVoice(text, seq);
 }
-function stopSpeech(){ stopGeminiVoice(); if(window.speechSynthesis) try{ speechSynthesis.cancel(); }catch(e){} speaking=false; }
+function stopSpeech(){ stopApiVoice(); if(window.speechSynthesis) try{ speechSynthesis.cancel(); }catch(e){} speaking=false; }
 
 /* ---------- soft floating hearts (Mimi's engine, 14 sprites) ---------- */
 var hearts=(function(){

@@ -16,7 +16,7 @@
     </div>
   </div>
   <div class="pills">
-    <span class="pill" id="fbPill">Firebase: checking…</span>
+    <span class="pill">Template design only</span>
     <span class="pill soft" id="savedPill">Last saved: —</span>
   </div>
   <div class="stats">
@@ -27,7 +27,7 @@
   <label class="search"><span aria-hidden="true">&#128269;</span><input id="search" type="search" placeholder="Search every text in the book…" autocomplete="off"></label>
   <div class="tools">
     <button id="saveDraft" type="button">Save draft</button>
-    <button id="firebaseLoad" type="button">Load from Firebase</button>
+    
     <button id="exportJson" type="button">Export</button>
     <label class="filebtn" for="importFile">Import</label>
     <input id="importFile" type="file" accept="application/json" class="hidden">
@@ -51,10 +51,9 @@
 </main>
 
 <div id="savebar">
-  <button class="primary bigsave" id="bigSave" type="button">Save everything to Firebase</button>
+  <button class="primary bigsave" id="bigSave" type="button">Save draft on this phone</button>
 </div>
 
-<script src="firebase-config.js"></script>
 <script src="admin.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 "use strict";
 /* Birthday Book Admin v2 — schema-driven editor for every book text.
-   Storage: Firestore book/content {version, savedAt, fields{}, files{}}.
+   Storage: phone draft only.
    Lists are JSON strings inside fields. Pictures are shrunk data URLs in files. */
 
 var FLOWER_DEFAULTS = [
@@ -70,7 +70,7 @@ var PAGES=[
  F("cake.letterLine","Line after candles","Now someone has written you real words — go and open your letter.","area"),
  F("cake.turnHint","Turn hint","Turn the page →"),
  F("cake.replayLabel","Replay button","↻ Replay")]},
-{id:"album",num:"PAGE 7",name:"Pictures Album",sub:"Upload her pictures — they are stored inside Firebase.",album:true,fields:[
+{id:"album",num:"PAGE 7",name:"Pictures Album",sub:"Upload her pictures — template pictures.",album:true,fields:[
  F("album.title","Title","Pictures of You"),
  F("album.sub","Subtitle","Every picture Shaheer shares will bloom here"),
  F("album.fallback","Empty album text","Pictures of you — her photos will bloom here soon.","area")]},
@@ -165,10 +165,7 @@ function setList(key,arr){state.fields[key]=JSON.stringify(arr);updateStats();}
 function $(id){return document.getElementById(id);}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function say(msg,err){var s=$("status");s.textContent=msg;s.className="status"+(err?" err":"");}
-function firebaseReady(){
-  var c=window.FIREBASE_CONFIG||{};
-  return !!(c.apiKey&&c.projectId&&String(c.apiKey).indexOf("FAKE")!==0);
-}
+function templateReady(){return false;}
 function shrinkPicture(file){
   return new Promise(function(resolve,reject){
     var img=new Image(),url=URL.createObjectURL(file);
@@ -198,8 +195,8 @@ function updateStats(){
   $("statTexts").textContent=texts;$("statPics").textContent=pics;
   $("savedPill").textContent="Last saved: "+(state.savedAt?new Date(state.savedAt).toLocaleString():"—");
   var pill=$("fbPill");
-  if(firebaseReady()){pill.textContent="Firebase: connected";pill.className="pill";}
-  else{pill.textContent="Firebase: not connected";pill.className="pill off";}
+  if(templateReady()){pill.textContent="Template design only";pill.className="pill";}
+  else{pill.textContent="Template design only";pill.className="pill off";}
 }
 
 /* ---------- rendering ---------- */
@@ -330,7 +327,7 @@ function photoEditor(page){
           inp.addEventListener("change",async function(){
             if(!inp.files[0])return;
             arr.push(await shrinkPicture(inp.files[0]));caps.push("");
-            savePhotos(arr,caps);draw();say("Picture added. Press Save everything to store it in Firebase.");
+            savePhotos(arr,caps);draw();say("Picture added. Template only.");
           });
           up.appendChild(inp);item.appendChild(up);
           if(page.album&&i>arr.length)item.appendChild(el("p","slotnote","Upload picture "+(arr.length+1)+" first — pictures fill in order."));
@@ -348,32 +345,7 @@ function angelaLogBox(){
   var btn=el("button","small primary","Refresh log");btn.type="button";
   head.appendChild(btn);box.appendChild(head);
   var list=el("div");box.appendChild(list);
-  async function load(){
-    list.innerHTML="";list.appendChild(el("p","note","Loading Angela's conversations…"));
-    if(!firebaseReady()){list.innerHTML="";list.appendChild(el("p","note","Firebase is not connected, so the log cannot load."));return;}
-    try{
-      var pid=window.FIREBASE_CONFIG.projectId;
-      var url="https://firestore.googleapis.com/v1/projects/"+encodeURIComponent(pid)+"/databases/(default)/documents/angelaLog?pageSize=50&orderBy=createdAt%20desc";
-      var r=await fetch(url);
-      var data=await r.json();
-      if(!r.ok) throw new Error((data.error&&data.error.message)||("HTTP "+r.status));
-      var docs=data.documents||[];
-      list.innerHTML="";
-      if(!docs.length){list.appendChild(el("p","note","No Angela conversations logged yet. When a visitor talks to Angela in the book, it will appear here."));return;}
-      docs.forEach(function(d){
-        var f=d.fields||{};
-        function val(k){var v=f[k]||{};return v.stringValue||v.timestampValue||"";}
-        var item=el("div","logitem");
-        item.appendChild(el("div","when",val("createdAt")?new Date(val("createdAt")).toLocaleString():""));
-        var p1=el("div");p1.appendChild(el("span","who","Visitor: "));p1.appendChild(document.createTextNode(val("visitor")));
-        var p2=el("div");p2.appendChild(el("span","who","Angela: "));p2.appendChild(document.createTextNode(val("reply")));
-        item.appendChild(p1);item.appendChild(p2);list.appendChild(item);
-      });
-    }catch(e){
-      list.innerHTML="";
-      list.appendChild(el("p","note","Angela log cannot load yet: "+e.message+" — the angelaLog database rules still need to be published."));
-    }
-  }
+  async function load(){ list.innerHTML=""; list.appendChild(el("p","note","Template only — no database.")); }
   btn.addEventListener("click",load);
   load();
   return box;
@@ -441,43 +413,9 @@ $("search").addEventListener("input",function(){
 });
 
 /* ---------- save / load ---------- */
-async function firestoreRef(){
-  var appMod=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-  var fsMod=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-  var app;
-  try{app=appMod.initializeApp(window.FIREBASE_CONFIG);}catch(e){app=appMod.getApp();}
-  var db=fsMod.getFirestore(app);
-  var docInfo=window.FIREBASE_BOOK_DOC||{collection:"book",document:"content"};
-  return {fsMod:fsMod,ref:fsMod.doc(db,docInfo.collection,docInfo.document)};
-}
-async function saveFirebase(){
-  if(!firebaseReady()){say("Firebase is not connected yet.",true);return;}
-  var data=collect();
-  var size=JSON.stringify(data).length;
-  if(size>950000){say("Too big for Firebase ("+Math.round(size/1000)+" KB). Use fewer or smaller pictures.",true);return;}
-  say("Saving everything to Firebase…");
-  try{
-    var f=await firestoreRef();
-    await f.fsMod.setDoc(f.ref,data);
-    state.savedAt=data.savedAt;
-    localStorage.setItem(DRAFT_KEY,JSON.stringify(data));
-    updateStats();
-    say("Saved to Firebase. The book now uses these texts and pictures.");
-  }catch(e){say("Firebase save failed: "+e.message,true);}
-}
-async function loadFirebase(silent){
-  if(!firebaseReady()){if(!silent)say("Firebase is not connected yet.",true);return false;}
-  try{
-    var f=await firestoreRef();
-    var snap=await f.fsMod.getDoc(f.ref);
-    if(!snap.exists()){if(!silent)say("No saved content in Firebase yet.");return false;}
-    applyData(snap.data());
-    say("Loaded from Firebase.");
-    return true;
-  }catch(e){if(!silent)say("Firebase load failed: "+e.message,true);return false;}
-}
-$("bigSave").addEventListener("click",saveFirebase);
-$("firebaseLoad").addEventListener("click",function(){loadFirebase(false);});
+async function saveTemplate(){say("Template only — draft saved on this phone.");}
+async function loadTemplate(silent){return false;}
+$("bigSave").addEventListener("click",saveTemplate);
 $("saveDraft").addEventListener("click",function(){
   localStorage.setItem(DRAFT_KEY,JSON.stringify(collect()));
   say("Draft saved in this browser.");
@@ -490,7 +428,7 @@ $("exportJson").addEventListener("click",function(){
 });
 $("importFile").addEventListener("change",function(e){
   var file=e.target.files[0];if(!file)return;
-  file.text().then(function(t){applyData(JSON.parse(t));say("Imported. Press Save everything to store it in Firebase.");})
+  file.text().then(function(t){applyData(JSON.parse(t));say("Imported. Template only.");})
    .catch(function(){say("Import failed — that file is not valid admin data.",true);});
 });
 $("resetAll").addEventListener("click",function(){
@@ -507,7 +445,5 @@ $("backCards").addEventListener("click",showCards);
   try{draft=localStorage.getItem(DRAFT_KEY)||localStorage.getItem(OLD_DRAFT_KEY);}catch(e){}
   if(draft){try{applyData(JSON.parse(draft));}catch(e){renderAll();}}
   else renderAll();
-  loadFirebase(true).then(function(ok){
-    if(!ok) say(firebaseReady()?"Ready. Edit anything, then Save everything.":"Firebase is not connected — draft saving still works.",!firebaseReady());
-  });
+  say("Template design only — edit anything, draft saves on this phone.");
 })();
