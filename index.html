@@ -4263,5 +4263,23 @@
   tick();
 })();
 </script>
+<script>
+/* Opening page sound effect: soft magical chime on first cover tap */
+document.addEventListener('pointerdown', function openingChime(){
+  document.removeEventListener('pointerdown', openingChime);
+  try{
+    var ctx=new (window.AudioContext||window.webkitAudioContext)();
+    [880,1174.66,1567.98].forEach(function(f,i){
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,ctx.currentTime+i*0.12);
+      g.gain.exponentialRampToValueAtTime(0.18,ctx.currentTime+i*0.12+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+i*0.12+0.9);
+      o.connect(g);g.connect(ctx.destination);
+      o.start(ctx.currentTime+i*0.12);o.stop(ctx.currentTime+i*0.12+1);
+    });
+  }catch(e){}
+});
+</script>
 </body>
 </html>
