@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Birthday Book Admin</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="mark" aria-hidden="true">&#10084;</div>
+    <div>
+      <h1>Birthday Book Admin</h1>
+      <p>Every word, picture and page of the book — edit it all here.</p>
+    </div>
+  </div>
+  <div class="pills">
+    <span class="pill" id="fbPill">Firebase: checking…</span>
+    <span class="pill soft" id="savedPill">Last saved: —</span>
+  </div>
+  <div class="stats">
+    <div><b id="statPages">10</b><span>pages</span></div>
+    <div><b id="statTexts">0</b><span>texts</span></div>
+    <div><b id="statPics">0</b><span>pictures</span></div>
+  </div>
+  <label class="search"><span aria-hidden="true">&#128269;</span><input id="search" type="search" placeholder="Search every text in the book…" autocomplete="off"></label>
+  <div class="tools">
+    <button id="saveDraft" type="button">Save draft</button>
+    <button id="firebaseLoad" type="button">Load from Firebase</button>
+    <button id="exportJson" type="button">Export</button>
+    <label class="filebtn" for="importFile">Import</label>
+    <input id="importFile" type="file" accept="application/json" class="hidden">
+    <button id="resetAll" type="button" class="danger">Reset</button>
+  </div>
+  <div class="status" id="status" role="status"></div>
+</header>
+
+<section id="searchView" class="hidden">
+  <h2 class="viewtitle">Search results</h2>
+  <div id="searchResults"></div>
+</section>
+
+<nav id="cards" aria-label="Book pages"></nav>
+
+<main id="editor" class="hidden">
+  <button id="backCards" type="button">&#8592; All pages</button>
+  <h2 id="editorTitle"></h2>
+  <p id="editorSub" class="note"></p>
+  <div id="editorBody"></div>
+</main>
+
+<div id="savebar">
+  <button class="primary bigsave" id="bigSave" type="button">Save everything to Firebase</button>
+</div>
+
+<script src="firebase-config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
