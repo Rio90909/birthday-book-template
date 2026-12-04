@@ -72,7 +72,7 @@ var PAGES=[
  F("cake.replayLabel","Replay button","↻ Replay")]},
 {id:"album",num:"PAGE 7",name:"Pictures Album",sub:"Upload her pictures — template pictures.",album:true,fields:[
  F("album.title","Title","Pictures of You"),
- F("album.sub","Subtitle","Every picture Shaheer shares will bloom here"),
+ F("album.sub","Subtitle","Every picture you share will bloom here"),
  F("album.fallback","Empty album text","Pictures of you — her photos will bloom here soon.","area")]},
 {id:"letter",num:"PAGE 8",name:"The Letter",sub:"The sealed letter — edit every paragraph.",fields:[
  F("letter.chapter","Chapter label","· Chapter Eight ·"),
@@ -114,7 +114,7 @@ var PAGES=[
 ];
 
 /* ---------- state ---------- */
-var DRAFT_KEY="shaheer-book-admin-v2", OLD_DRAFT_KEY="shaheer-book-admin-draft-v1";
+var DRAFT_KEY="birthday-book-template-admin-v1";
 var state={fields:{},files:{},savedAt:""};
 function defaults(){
   var f={};
@@ -303,7 +303,7 @@ function photoEditor(page){
           var rep=el("label","filebtn","Replace picture");var repIn=el("input","hidden");repIn.type="file";repIn.accept="image/*";
           repIn.addEventListener("change",async function(){
             if(!repIn.files[0])return;
-            arr[i]=await shrinkPicture(repIn.files[0]);savePhotos(arr,caps);draw();say("Picture "+(i+1)+" replaced. Press Save everything.");
+            arr[i]=await shrinkPicture(repIn.files[0]);savePhotos(arr,caps);draw();say("Picture "+(i+1)+" replaced. Press Save draft on this phone.");
           });
           rep.appendChild(repIn);acts.appendChild(rep);
           if(page.album){
@@ -314,12 +314,12 @@ function photoEditor(page){
               b.addEventListener("click",function(){
                 if(j<0||j>=arr.length)return;
                 var t=arr[i];arr[i]=arr[j];arr[j]=t;var c=caps[i];caps[i]=caps[j];caps[j]=c;
-                savePhotos(arr,caps);draw();say("Order changed. Press Save everything.");
+                savePhotos(arr,caps);draw();say("Order changed. Press Save draft on this phone.");
               });acts.appendChild(b);
             });
           }
           var del=el("button","small danger","Delete picture");del.type="button";
-          del.addEventListener("click",function(){arr.splice(i,1);caps.splice(i,1);savePhotos(arr,caps);draw();say("Picture deleted. Press Save everything.");});
+          del.addEventListener("click",function(){arr.splice(i,1);caps.splice(i,1);savePhotos(arr,caps);draw();say("Picture deleted. Press Save draft on this phone.");});
           acts.appendChild(del);item.appendChild(acts);
         }else{
           var up=el("label","filebtn slotup",(page.album?("Upload picture "+(i+1)):"Upload cover picture"));
@@ -413,7 +413,7 @@ $("search").addEventListener("input",function(){
 });
 
 /* ---------- save / load ---------- */
-async function saveTemplate(){say("Template only — draft saved on this phone.");}
+async function saveTemplate(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(collect()));}catch(e){} say("Template only — draft saved on this phone.");}
 async function loadTemplate(silent){return false;}
 $("bigSave").addEventListener("click",saveTemplate);
 $("saveDraft").addEventListener("click",function(){
@@ -434,7 +434,7 @@ $("importFile").addEventListener("change",function(e){
 $("resetAll").addEventListener("click",function(){
   if(!confirm("Reset every text back to the book's original words?"))return;
   applyData({fields:defaults(),files:{},savedAt:""});
-  say("Reset to the book's original texts. Press Save everything to store it.");
+  say("Reset to the book's original texts. Press Save draft on this phone to store it.");
 });
 $("backCards").addEventListener("click",showCards);
 
@@ -442,7 +442,7 @@ $("backCards").addEventListener("click",showCards);
 (function start(){
   state.fields=defaults();
   var draft=null;
-  try{draft=localStorage.getItem(DRAFT_KEY)||localStorage.getItem(OLD_DRAFT_KEY);}catch(e){}
+  try{draft=localStorage.getItem(DRAFT_KEY);}catch(e){}
   if(draft){try{applyData(JSON.parse(draft));}catch(e){renderAll();}}
   else renderAll();
   say("Template design only — edit anything, draft saves on this phone.");

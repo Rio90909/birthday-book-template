@@ -4,7 +4,7 @@
    photo for a heart burst. Soft pink wash behind the photos, rose petals
    drifting — a breeze stirs them when you scroll the strip or pick a photo.
    Photos come from window.ALBUM_PHOTOS (set by the admin panel later) or
-   from the PHOTOS list below — any count, all shown. Until Shaheer uploads,
+   from the PHOTOS list below — any count, all shown. Until pictures are uploaded,
    every frame is an honest placeholder: her photo will bloom here.
    Exposes window.__album = { enter, exit }.
 */
@@ -46,7 +46,7 @@ function build(){
   var h='<canvas class="al-petals" id="alPetalsCv"></canvas>';
   h+='<div class="al-head"><div class="al-kick">&middot; Page Seven &middot; Her Album</div>';
   h+='<div class="al-title">Pictures of You</div>';
-  h+='<div class="al-sub">Every picture Shaheer shares will bloom here</div></div>';
+  h+='<div class="al-sub">Every picture you share will bloom here</div></div>';
   h+='<div class="al-feature" id="alFeature"><div class="al-ribbon"><span class="al-bow"><i></i><i></i><b></b><span class="al-rose">'+flowerSVG()+'</span></span></div></div>';
   h+='<div class="al-count" id="alCount"></div>';
   h+='<div class="al-strip" id="alStrip"></div>';
